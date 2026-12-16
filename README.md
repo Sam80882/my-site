@@ -1,9 +1,11 @@
 # my-site
 
-Streak: a personal streak tracker with a login, a daily check-in and a calendar with stats. It's hosted on Netlify.
+Streak: a personal habit tracker worth 10 points a day, with a login, a daily check-in, a calendar and stats. It's hosted on Netlify.
 
 - `frontend/` has the HTML, CSS and JavaScript that run in the browser.
-- `netlify/functions/api.mjs` is the backend, a Netlify Function at `/api/*`. It handles login, saving days and locking past days. Data is stored in the Supabase table `daily_entries`, which only this function can reach (RLS on, no policies, service role key).
+- `netlify/functions/api.mjs` is the backend, a Netlify Function at `/api/*`. It handles login, saving days and locking past days. Data is stored in the Supabase table `daily_points`, which only this function can reach (RLS on, no policies, service role key).
+
+- `database/setup.sql` creates that table. Run it once in the Supabase SQL editor before deploying.
 
 ## Netlify settings
 
@@ -31,22 +33,23 @@ Put the same variables in a `.env` file first (git-ignored), for example `STREAK
 
 ## How it works
 
-- **Today's update:** Yes marks the day green. No asks how many times, then adds that many X marks to the day.
-- **Missed days:** click any day from the start date to today in the calendar to update it.
-- **Saving vs locking:** a saved day can be edited until it's locked. A day can be locked from the calendar once it's over (for example, 24 Oct from 25 Oct onward). Locked days show a red dot and can't be changed.
-- **Calendar colours:** green = streak kept, red = broke once, black = broke 2 or more times.
-- **Stats:** success rate, current and highest streak, green and broken days, total X (negative points), average X per day and the last 30 days.
+Tracking starts on 18 December 2026.
+
+| Habit | Points |
+| --- | --- |
+| Physical activity | Yes +3, No 0 |
+| Streak | Yes +2, No −2 |
+| Avoided junk food | Yes +2, No 0 |
+| Protein intake | 1 or 2 (No is 0) |
+| Body or skin care | Yes +1, No 0 |
+
+A perfect day is 10 points. The values are in `HABITS` in `frontend/app.js` and `YES_NO` in `netlify/functions/api.mjs`; change both together.
+
+- **Saving:** every tap saves by itself. Tap the same answer again to clear it. A day can be filled in bit by bit.
+- **Calendar:** each day shows its total points. Tap any day from the start date to today to fill it in or change it.
+- **Locking:** once a day is over and all five are answered, it can be locked. Locked days can't be changed. A day you don't lock locks by itself: it can be changed for 7 days after it, so 18 Dec locks on 26 Dec, filled in or not (`AUTO_LOCK_DAYS` in `api.mjs`).
+- **Stats:** total and average points, perfect days, current and best streak, points by day, each habit, and a leaderboard.
 
 ## Multiple accounts
 
-Each login ID in `STREAK_USERS` gets its own days, streaks, locks and stats. All accounts share one password and one table: every row in `daily_entries` has a `username`, and the backend filters every read and write by the logged-in user. The stats page also has a leaderboard that compares everyone's totals (never anyone's individual days).
-
-Database setup for multiple accounts (run once in the Supabase SQL editor):
-
-```sql
-alter table daily_entries add column if not exists username text;
-update daily_entries set username = 'sharath' where username is null;
-alter table daily_entries alter column username set not null;
-alter table daily_entries drop constraint if exists daily_entries_entry_date_key;
-alter table daily_entries add constraint daily_entries_user_day_key unique (username, entry_date);
-```
+Each login ID in `STREAK_USERS` has its own days. All accounts share one password and one table: every row has a `username`, and the backend filters every read and write by the logged-in user. The leaderboard only shows totals.

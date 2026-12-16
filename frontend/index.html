@@ -2,271 +2,119 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
   <title>Streak</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23141414'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23f2efe8' font-family='Georgia,serif' font-style='italic'>s</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='36' fill='none' stroke='%232b8a3e' stroke-width='20' stroke-dasharray='170 227' stroke-linecap='round' transform='rotate(-90 50 50)'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..600&family=Manrope:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
+  <!-- Login -->
+  <section id="view-login" class="login" hidden>
+    <div class="login-intro">
+      <div class="ring" id="login-ring" aria-hidden="true"></div>
+      <h1>Ten points a day.</h1>
+      <p>Move, hold your streak, skip the junk, get your protein, look after yourself.</p>
+    </div>
+    <form id="login-form" class="card login-card" novalidate>
+      <h2>Log in</h2>
+      <label class="field">Login ID
+        <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="field">Password
+        <input id="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p id="login-error" class="error" role="alert"></p>
+      <button class="btn primary" type="submit">Log in</button>
+    </form>
+  </section>
 
-  <!-- Page frame with corner marks -->
-  <div class="frame" aria-hidden="true">
-    <span class="corner tl">Streak — Personal ledger</span>
-    <span class="corner tr" id="corner-date"></span>
-    <span class="corner bl">Vol. 01</span>
-    <span class="corner br" id="corner-clock"></span>
-  </div>
-
-  <main>
-    <!-- Login -->
-    <section id="view-login" class="view">
-      <form id="login-form" class="login" novalidate>
-        <p class="label">(01) — Sign in</p>
-        <h1 class="mega">Streak<em>.</em></h1>
-        <p class="lede">A quiet place to keep count of the days that matter.</p>
-        <label class="field">
-          <span class="label">Login ID</span>
-          <input id="username" autocomplete="username" required>
-        </label>
-        <label class="field">
-          <span class="label">Password</span>
-          <input id="password" type="password" autocomplete="current-password" required>
-        </label>
-        <p id="login-error" class="error" role="alert"></p>
-        <button class="btn ink" type="submit">Enter <span class="arrow">→</span></button>
-      </form>
-    </section>
-
-    <!-- Welcome -->
-    <section id="view-welcome" class="view">
-      <div class="welcome">
-        <p class="label">(02) — Hello, <span class="js-username"></span></p>
-        <h1 class="mega">Every day<br><em>counts.</em></h1>
-        <div class="welcome-foot">
-          <p class="lede">One honest answer a day.<br>The calendar does the rest.</p>
-          <button id="get-started" class="orbit" aria-label="Get started">
-            <svg viewBox="0 0 200 200" class="orbit-text" aria-hidden="true">
-              <defs><path id="circle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"/></defs>
-              <text><textPath href="#circle">Get started · Get started · Get started ·</textPath></text>
-            </svg>
-            <span class="orbit-core">→</span>
-          </button>
-        </div>
-        <button class="link" data-logout>Not you? Log out</button>
-      </div>
-    </section>
-
-    <!-- Hub -->
-    <section id="view-hub" class="view">
-      <header class="topbar">
-        <span class="label">(03) — Index</span>
-        <button class="link" data-logout>Log out</button>
-      </header>
-      <div class="hub-hero">
-        <div class="big-num" id="hub-streak-num">0</div>
-        <p class="label" id="hub-streak-label">day streak</p>
-      </div>
-      <p class="today-status" id="today-status"></p>
-      <blockquote class="quote" id="hub-quote"></blockquote>
-      <nav class="index">
-        <button class="index-row row-today" data-go="today">
-          <span class="index-no">01</span>
-          <span class="index-title">Today's <em>update</em></span>
-          <span class="index-desc">Did you keep it today?</span>
-          <span class="index-arrow">↗</span>
-        </button>
-        <button class="index-row row-cal" data-go="calendar">
-          <span class="index-no">02</span>
-          <span class="index-title"><em>Calendar</em> &amp; stats</span>
-          <span class="index-desc" id="calendar-desc">Every day, at a glance.</span>
-          <span class="index-arrow">↗</span>
-        </button>
+  <div id="app" hidden>
+    <header class="top">
+      <a class="brand" href="#today">Streak</a>
+      <nav class="tabs" aria-label="Main">
+        <a href="#today" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.5"/></svg>Today</a>
+        <a href="#calendar" data-tab="calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 2.8V6M16 2.8V6"/></svg>Calendar</a>
+        <a href="#stats" data-tab="stats"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V4M19 20v-11"/></svg>Stats</a>
       </nav>
-      <section class="how">
-        <p class="label">How it works</p>
-        <ol class="how-steps">
-          <li>
-            <span class="how-no">1</span>
-            <strong>Answer once a day</strong>
-            <span>Yes if you kept your streak. No if you didn't, then say how many times.</span>
-          </li>
-          <li>
-            <span class="how-no">2</span>
-            <strong>Fill in missed days</strong>
-            <span>Open the calendar and tap any day with a dashed outline.</span>
-          </li>
-          <li>
-            <span class="how-no">3</span>
-            <strong>Lock finished days</strong>
-            <span>From the next day, tap a day in the calendar and lock it. Locked days can't change.</span>
-          </li>
-        </ol>
+      <div class="account"><span id="who"></span><button class="text-btn" id="logout">Log out</button></div>
+    </header>
+
+    <main>
+      <!-- One day: score ring and the five habits -->
+      <section id="view-day" class="view" hidden>
+        <div class="day-head">
+          <button class="icon-btn" id="day-prev" aria-label="Previous day">‹</button>
+          <div>
+            <h1 id="day-title"></h1>
+            <p class="muted" id="day-sub"></p>
+          </div>
+          <button class="icon-btn" id="day-next" aria-label="Next day">›</button>
+        </div>
+        <div class="card soon" id="soon" hidden></div>
+        <div class="day-layout" id="day-layout">
+          <aside class="card score">
+            <div class="ring" id="ring"></div>
+            <div class="score-side">
+              <p class="score-note" id="score-note" aria-live="polite"></p>
+              <p class="save-state" id="save-state" role="status"></p>
+              <button class="btn" id="lock-btn" hidden><i class="mark lock"></i>Lock this day</button>
+              <p class="lock-note" id="lock-note" hidden></p>
+            </div>
+          </aside>
+          <ul class="habits" id="habits"></ul>
+        </div>
       </section>
-    </section>
 
-    <!-- Today's update -->
-    <section id="view-today" class="view">
-      <header class="topbar">
-        <button class="link" data-go="hub">← Index</button>
-        <span class="label" id="today-date"></span>
-      </header>
-
-      <div class="step" id="step-ask">
-        <p class="label" id="ask-label">(04) — Today's update</p>
-        <h2 class="question" id="ask-question">Did you maintain<br>today's <em>streak?</em></h2>
-        <p class="lede" id="today-current"></p>
-        <div class="yesno">
-          <button class="answer yes" id="btn-yes">
-            <span class="label">A. — I kept it</span>
-            <svg class="answer-icon sun-icon" viewBox="0 0 64 64" aria-hidden="true">
-              <g class="rays"><path d="M32 4v8M32 52v8M4 32h8M52 32h8M12.2 12.2l5.7 5.7M46.1 46.1l5.7 5.7M12.2 51.8l5.7-5.7M46.1 17.9l5.7-5.7"/></g>
-              <circle cx="32" cy="32" r="11"/>
-            </svg>
-            <span class="answer-word">Yes</span>
-          </button>
-          <button class="answer no" id="btn-no">
-            <span class="label">B. — Not today</span>
-            <svg class="answer-icon cloud-icon" viewBox="0 0 64 64" aria-hidden="true">
-              <path class="cloud" d="M18 40h28a10 10 0 0 0 0-20 14 14 0 0 0-26.5 3A8.5 8.5 0 0 0 18 40z"/>
-              <g class="drops"><path d="M24 46l-2 6M34 46l-2 6M44 46l-2 6"/></g>
-            </svg>
-            <span class="answer-word">No</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="step" id="step-count" hidden>
-        <p class="label">(04b) — Be honest</p>
-        <h2 class="question">How many <em>times?</em></h2>
-        <div class="stepper">
-          <button type="button" id="count-minus" aria-label="Fewer">−</button>
-          <output id="count-value">1</output>
-          <button type="button" id="count-plus" aria-label="More">+</button>
-        </div>
-        <div class="chips" id="count-chips"></div>
-        <div class="preview-wrap">
-          <span class="label">On the calendar</span>
-          <span class="day day-preview" id="count-preview"></span>
-        </div>
-        <div class="row">
-          <button class="btn line" id="count-back">Back</button>
-          <button class="btn ink" id="count-save">Save <span class="arrow">→</span></button>
-        </div>
-      </div>
-
-      <div class="step done-layout" id="step-done" hidden>
-        <div class="done-main">
-          <p class="label" id="done-label"></p>
-          <div class="stamp" id="done-stamp"></div>
-          <h2 class="question small" id="done-title"></h2>
-          <p class="lede" id="done-text"></p>
-          <div class="row" id="done-actions">
-            <button class="btn line" id="detail-edit">Edit</button>
-            <button class="btn ink" id="detail-lock"><i class="lock-dot"></i>Lock this day</button>
+      <!-- Calendar -->
+      <section id="view-calendar" class="view" hidden>
+        <div class="cal-head">
+          <div>
+            <h1 id="month-label"></h1>
+            <p class="muted" id="month-total"></p>
           </div>
-          <p class="warn" id="lock-note"><i class="lock-dot"></i><span id="lock-note-text"></span></p>
-          <div class="row links">
-            <button class="link" data-go="hub">← Index</button>
-            <button class="link" data-go="calendar">View calendar →</button>
+          <div class="cal-nav">
+            <button class="icon-btn" id="prev-month" aria-label="Previous month">‹</button>
+            <button class="icon-btn" id="next-month" aria-label="Next month">›</button>
           </div>
         </div>
-        <div class="done-art" id="done-art" aria-hidden="true"></div>
-      </div>
-
-      <div class="step" id="step-confirm" hidden>
-        <p class="label">(04c) — Lock</p>
-        <h2 class="question">Lock it <em>in?</em></h2>
-        <div class="confirm-box">
-          <span class="day day-preview" id="confirm-preview"></span>
-          <p class="lede" id="confirm-text"></p>
+        <div class="card cal-card">
+          <div class="weekdays" aria-hidden="true"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+          <div class="cal-grid" id="cal-grid"></div>
         </div>
-        <p class="warn"><i class="lock-dot"></i>Once locked, this day can't be changed again.</p>
-        <div class="row">
-          <button class="btn line" id="confirm-back">Back</button>
-          <button class="btn ink" id="confirm-lock">Confirm &amp; lock <span class="arrow">→</span></button>
-        </div>
-      </div>
-    </section>
+        <ul class="legend">
+          <li><i class="sw neg"></i>Below 0</li>
+          <li><i class="sw l1"></i>0–4</li>
+          <li><i class="sw l2"></i>5–7</li>
+          <li><i class="sw l3"></i>8–9</li>
+          <li><i class="sw l4"></i>Perfect 10</li>
+          <li><i class="sw open"></i>Not filled in</li>
+          <li><i class="mark part"></i>Unfinished</li>
+          <li><i class="mark lock"></i>Locked</li>
+        </ul>
+      </section>
 
-    <!-- Calendar -->
-    <section id="view-calendar" class="view">
-      <header class="topbar">
-        <button class="link" data-go="hub">← Index</button>
-        <button class="link" data-go="today">Today's update →</button>
-      </header>
+      <!-- Stats -->
+      <section id="view-stats" class="view" hidden>
+        <h1>Stats</h1>
+        <div id="stats"></div>
+      </section>
+    </main>
+  </div>
 
-      <div class="cal-head">
-        <div>
-          <p class="label">(05) — Calendar</p>
-          <h2 class="month" id="month-label"></h2>
-        </div>
-        <div class="cal-nav">
-          <button class="circle-btn" id="prev-month" aria-label="Previous month">←</button>
-          <button class="circle-btn" id="next-month" aria-label="Next month">→</button>
-        </div>
-      </div>
-      <p class="hint">Tap a dashed day to fill it in. Tap a saved day to edit it, or lock it once the day is over.</p>
-      <div class="weekdays">
-        <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
-      </div>
-      <div class="cal-grid" id="cal-grid"></div>
-      <div class="legend">
-        <span><i class="sw green"></i>Kept</span>
-        <span><i class="sw red"></i>Broke once</span>
-        <span><i class="sw black"></i>Broke 2+ times</span>
-        <span><i class="sw open"></i>Needs an update</span>
-        <span><i class="ready-dot"></i>Ready to lock</span>
-        <span><i class="lock-dot"></i>Locked</span>
-      </div>
-
-      <div class="stats-head">
-        <p class="label">(06) — The numbers</p>
-      </div>
-      <div class="stats" id="stats"></div>
-    </section>
-  </main>
-
-  <!-- Menu intro: calendar time-lapse, then today's clock, each flying into its row -->
-  <div id="intro" class="intro" hidden>
-    <button class="link intro-skip" id="intro-skip">Skip intro →</button>
-    <div class="scene" id="scene-cal">
-      <div class="ring-stage"><div class="ring" id="date-ring"></div></div>
-      <div class="scene-text">
-        <p class="label">(02) — Calendar</p>
-        <p class="scene-big" id="scene-date"></p>
-        <p class="scene-sub" id="scene-time"></p>
-      </div>
+  <!-- Shown when all five are answered, and to confirm a lock -->
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div id="dialog-media"></div>
+    <h2 id="dialog-title"></h2>
+    <p id="dialog-text"></p>
+    <div class="dialog-actions">
+      <button class="btn" id="dialog-cancel"></button>
+      <button class="btn primary" id="dialog-ok"></button>
     </div>
-    <div class="scene" id="scene-today">
-      <div class="dial">
-        <div class="sunrise"></div>
-        <svg class="dial-face" viewBox="0 0 200 200" aria-hidden="true" id="dial-face"></svg>
-        <i class="hand hour" id="hand-h"></i>
-        <i class="hand min" id="hand-m"></i>
-        <i class="hand-cap"></i>
-      </div>
-      <div class="scene-text">
-        <p class="label">(01) — Today's update</p>
-        <p class="scene-big">Today</p>
-        <p class="scene-sub" id="scene-today-date"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shutter transition -->
-  <div id="shutter" class="shutter" aria-hidden="true">
-    <i></i><i></i><i></i><i></i><i></i><i></i>
-    <span class="shutter-word" id="shutter-word"></span>
-  </div>
-  <!-- Full-screen moment after answering: achievement for Yes, a gentle letdown for No -->
-  <div id="moment" class="moment" hidden>
-    <div class="moment-stage" id="moment-stage"></div>
-    <p class="moment-hint">Tap anywhere to continue</p>
-  </div>
+  </dialog>
 
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
