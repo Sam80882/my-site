@@ -14,6 +14,7 @@
   --abs: #008a7c;
   --streak: #6d4ae8;
   --junk: #2b8a3e;
+  --sugar: #9c2f6f;
   --protein: #1971c2;
   --care: #d6336c;
   --on-habit: #ffffff;
@@ -41,6 +42,7 @@
     --abs: #1a9e99;
     --streak: #8b6cf0;
     --junk: #379a4c;
+    --sugar: #b0559a;
     --protein: #3a8ee0;
     --care: #e0517f;
     --on-habit: #0b0f0d;
@@ -216,7 +218,6 @@ button.cell:hover { transform: scale(1.05); }
 .tile.hero strong { font-size: 3.6rem; }
 .tile.hero span { color: inherit; }
 .panel { padding: 24px; margin-top: 12px; }
-.stats-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
 .chart { position: relative; margin-top: 14px; }
 .chart svg { display: block; overflow: visible; }
 .chart text { fill: var(--ink-2); stroke: none; font: 500 12px var(--body); }
@@ -239,7 +240,7 @@ summary { cursor: pointer; color: var(--ink-2); font-weight: 600; font-size: 0.9
 table { width: 100%; border-collapse: collapse; margin-top: 8px; }
 th, td { text-align: left; padding: 8px 0; border-bottom: 1px solid var(--line); }
 th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
-.habit-bars { display: grid; gap: 18px; margin-top: 18px; }
+.habit-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 40px; margin-top: 18px; }
 .habit-bars li { display: grid; grid-template-columns: auto 1fr auto; gap: 8px 12px; align-items: center; }
 .habit-bars .habit-icon { width: 40px; height: 40px; border-radius: 12px; }
 .habit-bars .habit-icon svg { width: 22px; height: 22px; }
@@ -248,14 +249,6 @@ th:last-child, td:last-child { text-align: right; font-variant-numeric: tabular-
 .hb-pts { font-weight: 700; font-variant-numeric: tabular-nums; }
 .hb-bar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--sunken); overflow: hidden; }
 .hb-bar i { display: block; height: 100%; border-radius: 4px; background: var(--c); }
-.board { margin-top: 16px; display: grid; gap: 6px; }
-.board li:not(.muted) { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; }
-.board li.me { background: var(--bg); }
-.board div { line-height: 1.35; }
-.board b, .board div > span { display: block; }
-.board small { color: var(--ink-2); font-weight: 500; margin-left: 4px; }
-.rank { font: 700 1.2rem/1 var(--display); color: var(--ink-2); }
-.board strong { font: 800 1.6rem/1 var(--display); }
 
 /* ---------- Dialog, confetti, toast ---------- */
 dialog {
@@ -287,7 +280,7 @@ dialog figcaption { position: absolute; right: 8px; bottom: 8px; padding: 1px 7p
   .score .ring-mid strong { font-size: 3rem; }
   .tiles { grid-template-columns: 1fr 1fr; }
   .tile.hero { grid-column: 1 / -1; }
-  .stats-pair { grid-template-columns: 1fr; gap: 0; }
+  .habit-bars { grid-template-columns: 1fr; }
 }
 /* ---------- Phones: tabs move to the bottom ---------- */
 @media (max-width: 680px) {

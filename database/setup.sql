@@ -6,7 +6,8 @@ create table if not exists public.daily_points (
   activity    boolean,                                        -- null = not answered yet
   abs         boolean,
   streak      boolean,
-  junk        boolean,                                        -- true = avoided junk food
+  junk        boolean,                                        -- true = avoided it
+  sugar       boolean,                                        -- true = avoided it
   protein     smallint    check (protein between 0 and 2),
   care        boolean,
   locked      boolean     not null default false,
@@ -17,6 +18,7 @@ create table if not exists public.daily_points (
 
 -- Added after the first version, for tables created before it
 alter table public.daily_points add column if not exists abs boolean;
+alter table public.daily_points add column if not exists sugar boolean;
 
 -- Only the server (service role) can reach it
 alter table public.daily_points enable row level security;

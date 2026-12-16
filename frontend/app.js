@@ -1,6 +1,6 @@
 const $ = sel => document.querySelector(sel);
 
-// ---------- The six habits: 10 points on a perfect day ----------
+// ---------- The seven habits: 10 points on a perfect day ----------
 // The backend scores days with the same values (see api.mjs)
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const yesNo = (yes, no = 0) => [{ value: false, label: 'No', points: no }, { value: true, label: 'Yes', points: yes }];
@@ -11,8 +11,10 @@ const HABITS = [
     icon: icon('<rect x="6" y="3.5" width="12" height="17" rx="4.5"/><path d="M12 3.5v17M6 9.2h12M6 14.8h12"/>') },
   { id: 'streak', name: 'Streak', hint: 'Breaking it costs 2 points', max: 2, options: yesNo(2, -2),
     icon: icon('<path d="M12 3c.6 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.3 1.5 1 2.3 1.8 2.8C10.3 8.5 10.5 5.5 12 3z"/>') },
-  { id: 'junk', name: 'Avoided junk food', hint: 'Yes if you stayed away from it', max: 2, options: yesNo(2),
+  { id: 'junk', name: 'Avoided junk food', hint: 'Yes if you stayed away from it', max: 1, options: yesNo(1),
     icon: icon('<path d="M12 8c-2-2-7-1.5-7 4 0 4.5 3 8.5 5 8.5.9 0 1.3-.5 2-.5s1.1.5 2 .5c2 0 5-4 5-8.5 0-5.5-5-6-7-4zM12 8c0-2.5 1-4 3-4.8"/>') },
+  { id: 'sugar', name: 'Avoided sugar', hint: 'No sweets, desserts or sugary drinks', max: 1, options: yesNo(1),
+    icon: icon('<circle cx="12" cy="8.5" r="5.5"/><path d="M12 14v7M12 8.5a1.6 1.6 0 0 1 1.6 1.6 3 3 0 0 1-4.6-1.6 3.2 3.2 0 0 1 4.6-2.8"/>') },
   { id: 'protein', name: 'Protein intake', hint: '1 for some, 2 for your full target', max: 2,
     options: [{ value: 0, label: 'No', points: 0 }, { value: 1, label: '1', points: 1 }, { value: 2, label: '2', points: 2 }],
     icon: icon('<path d="M12 3c3.5 0 6.5 5.5 6.5 10a6.5 6.5 0 0 1-13 0C5.5 8.5 8.5 3 12 3z"/><circle cx="12" cy="13.5" r="2.5"/>') },
@@ -238,7 +240,7 @@ async function openApp(session) {
   username = session.username;
   month = '';
   shownToday = todayKey();
-  $('#who').textContent = displayName(username);
+  $('#who').textContent = username.charAt(0).toUpperCase() + username.slice(1);
   $('#view-login').hidden = true;
   $('#app').hidden = false;
   route();
@@ -344,7 +346,7 @@ function paintDay() {
   $('#lock-btn').disabled = !canLock(day);
   $('#lock-note').hidden = locked;
   $('#lock-note').textContent =
-    (day === todayKey() ? 'You can lock today from tomorrow.' : left ? 'Answer all six to lock this day.' : 'Once locked, it can’t be changed.')
+    (day === todayKey() ? 'You can lock today from tomorrow.' : left ? 'Answer all seven to lock this day.' : 'Once locked, it can’t be changed.')
     + ` It locks by itself on ${pretty(addDays(day, autoLockDays + 1), { day: 'numeric', month: 'short' })}.`;
   paintSaveState();
 }
@@ -439,7 +441,7 @@ function confetti() {
 
 const MILESTONES = { 3: 'three days in a row', 7: 'one full week', 14: 'two weeks', 21: 'three weeks', 30: 'thirty days', 50: 'fifty days', 100: 'one hundred days' };
 
-// All six answered: a cheer for 10, applause for a kept streak, sympathy for a broken one
+// All seven answered: a cheer for 10, applause for a kept streak, sympathy for a broken one
 function celebrate(k) {
   const e = entries[k];
   const points = scoreOf(e);
@@ -546,12 +548,8 @@ function renderStats() {
       <div class="chart" id="chart"></div>
       <details id="chart-details"><summary>Show as a table</summary><table><thead><tr><th>Day</th><th>Points</th></tr></thead><tbody id="chart-table"></tbody></table></details>
     </div>
-    <div class="stats-pair">
-      <div class="card panel"><h2>Habit by habit</h2><ul class="habit-bars">${habits}</ul></div>
-      <div class="card panel"><h2>Leaderboard</h2><p class="muted">Totals only. Nobody sees anyone else’s days.</p><ol class="board" id="board"><li class="muted">Loading…</li></ol></div>
-    </div>`;
+    <div class="card panel"><h2>Habit by habit</h2><ul class="habit-bars">${habits}</ul></div>`;
   drawChart();
-  loadBoard();
 }
 
 // Bars for up to the last 30 days: up for points, down when the day ended below zero
@@ -619,32 +617,8 @@ addEventListener('resize', () => {
   resizeTimer = setTimeout(() => { if (username && !$('#view-stats').hidden) drawChart(); }, 150);
 });
 
-// ---------- Leaderboard ----------
-const displayName = n => n.charAt(0).toUpperCase() + n.slice(1);
-
-async function loadBoard() {
-  let board;
-  try {
-    if (unsaved.size || saving) await flush();
-    board = await api('/api/leaderboard');
-  } catch {
-    if ($('#board')) $('#board').innerHTML = '<li class="muted">Couldn’t load the leaderboard right now.</li>';
-    return;
-  }
-  if (!$('#board')) return;
-  // Names only contain a-z, 0-9 and _.- (checked by the server), so they are safe to insert
-  const ranked = board.people.slice().sort((a, b) => (b.days > 0) - (a.days > 0) || b.points - a.points || b.perfect - a.perfect || b.best - a.best);
-  $('#board').innerHTML = ranked.map((p, i) => `
-    <li class="${p.name === board.you ? 'me' : ''}">
-      <span class="rank">${p.days ? i + 1 : '–'}</span>
-      <div><b>${displayName(p.name)}${p.name === board.you ? ' <small>you</small>' : ''}</b>
-        <span class="muted">${p.days ? `${p.current}-day streak, best ${p.best}, ${plural(p.perfect, 'perfect day')}` : 'Not started yet'}</span></div>
-      <strong>${signed(p.points)}</strong>
-    </li>`).join('');
-}
-
 // ---------- Start ----------
-paintRing($('#login-ring'), { activity: true, abs: true, streak: true, junk: true, protein: 2, care: true });
+paintRing($('#login-ring'), { activity: true, abs: true, streak: true, junk: true, sugar: true, protein: 2, care: true });
 (async function init() {
   try {
     const s = await api('/api/session');
