@@ -8,12 +8,12 @@
 // Every row carries its owner's username, and every query is filtered by the logged-in user, so accounts never mix.
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 
-const START_DATE = '2026-12-18';   // first day that can be tracked
+const START_DATE = '2026-12-17';   // first day that can be tracked
 const TIMEZONE = 'Asia/Kolkata';   // what "today" means
 // What each answer is worth: 10 points on a perfect day. Only a broken streak takes points away.
 // The frontend keeps the same list (HABITS in app.js) to show the score as you tap.
-const YES_NO = { activity: [3, 0], streak: [2, -2], junk: [2, 0], care: [1, 0] }; // [yes, no]
-const FIELDS = ['activity', 'streak', 'junk', 'protein', 'care'];
+const YES_NO = { activity: [2, 0], abs: [1, 0], streak: [2, -2], junk: [2, 0], care: [1, 0] }; // [yes, no]
+const FIELDS = ['activity', 'abs', 'streak', 'junk', 'protein', 'care'];
 const PERFECT = 10;
 const AUTO_LOCK_DAYS = 7; // a day can be changed for this many days after it, then it locks by itself
 const SESSION_DAYS = 7;
@@ -105,7 +105,7 @@ async function db(query, options = {}) {
   if (!res.ok) {
     const text = await res.text();
     const err = new Error(`Supabase ${res.status}: ${text}`);
-    err.missingTable = /PGRST205|42P01/.test(text);
+    err.needsSetup = /PGRST20[45]|42P01|42703/.test(text); // table or column not there yet
     throw err;
   }
   return res.json();
@@ -278,7 +278,7 @@ export default async (req) => {
       // Locking is separate from saving, and only allowed once the day is over
       if (lock) {
         if (method !== 'POST') return json(405, { error: 'Use POST to lock' });
-        if (!existing || !isComplete(existing)) return json(400, { error: 'Answer all five before locking this day' });
+        if (!existing || !isComplete(existing)) return json(400, { error: 'Answer all six before locking this day' });
         if (date >= today) return json(400, { error: 'A day can only be locked after it is over' });
         const locked = await writeEntry(user, date, { locked: true }, true);
         return locked ? json(200, locked) : lockedError();
@@ -294,7 +294,7 @@ export default async (req) => {
     return json(404, { error: 'Not found' });
   } catch (err) {
     console.error(err);
-    if (err.missingTable) return json(500, { error: 'The daily_points table is missing. Run database/setup.sql in Supabase.' });
+    if (err.needsSetup) return json(500, { error: 'The database needs an update. Run database/setup.sql in Supabase.' });
     return json(500, { error: 'Server error' });
   }
 };

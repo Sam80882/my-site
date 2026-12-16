@@ -11,6 +11,7 @@
   --danger-soft: #fbe3e1;
   /* One colour per habit, used in the ring, the cards and the stats */
   --activity: #cf4a0a;
+  --abs: #008a7c;
   --streak: #6d4ae8;
   --junk: #2b8a3e;
   --protein: #1971c2;
@@ -37,6 +38,7 @@
     --on-danger: #26100e;
     --danger-soft: #4a2320;
     --activity: #e0651f;
+    --abs: #1a9e99;
     --streak: #8b6cf0;
     --junk: #379a4c;
     --protein: #3a8ee0;

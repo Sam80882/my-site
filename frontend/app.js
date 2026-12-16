@@ -1,12 +1,14 @@
 const $ = sel => document.querySelector(sel);
 
-// ---------- The five habits: 10 points on a perfect day ----------
+// ---------- The six habits: 10 points on a perfect day ----------
 // The backend scores days with the same values (see api.mjs)
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const yesNo = (yes, no = 0) => [{ value: false, label: 'No', points: no }, { value: true, label: 'Yes', points: yes }];
 const HABITS = [
-  { id: 'activity', name: 'Physical activity', hint: 'Gym, run, walk or sport', max: 3, options: yesNo(3),
+  { id: 'activity', name: 'Physical activity', hint: 'Gym, run, walk or sport', max: 2, options: yesNo(2),
     icon: icon('<path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/>') },
+  { id: 'abs', name: 'Abs', hint: 'Any core or abs workout', max: 1, options: yesNo(1),
+    icon: icon('<rect x="6" y="3.5" width="12" height="17" rx="4.5"/><path d="M12 3.5v17M6 9.2h12M6 14.8h12"/>') },
   { id: 'streak', name: 'Streak', hint: 'Breaking it costs 2 points', max: 2, options: yesNo(2, -2),
     icon: icon('<path d="M12 3c.6 3.6 5.5 5.6 5.5 11a5.5 5.5 0 0 1-11 0c0-2.2 1-3.6 2.2-4.8.3 1.5 1 2.3 1.8 2.8C10.3 8.5 10.5 5.5 12 3z"/>') },
   { id: 'junk', name: 'Avoided junk food', hint: 'Yes if you stayed away from it', max: 2, options: yesNo(2),
@@ -342,7 +344,7 @@ function paintDay() {
   $('#lock-btn').disabled = !canLock(day);
   $('#lock-note').hidden = locked;
   $('#lock-note').textContent =
-    (day === todayKey() ? 'You can lock today from tomorrow.' : left ? 'Answer all five to lock this day.' : 'Once locked, it can’t be changed.')
+    (day === todayKey() ? 'You can lock today from tomorrow.' : left ? 'Answer all six to lock this day.' : 'Once locked, it can’t be changed.')
     + ` It locks by itself on ${pretty(addDays(day, autoLockDays + 1), { day: 'numeric', month: 'short' })}.`;
   paintSaveState();
 }
@@ -437,7 +439,7 @@ function confetti() {
 
 const MILESTONES = { 3: 'three days in a row', 7: 'one full week', 14: 'two weeks', 21: 'three weeks', 30: 'thirty days', 50: 'fifty days', 100: 'one hundred days' };
 
-// All five answered: a cheer for 10, applause for a kept streak, sympathy for a broken one
+// All six answered: a cheer for 10, applause for a kept streak, sympathy for a broken one
 function celebrate(k) {
   const e = entries[k];
   const points = scoreOf(e);
@@ -642,7 +644,7 @@ async function loadBoard() {
 }
 
 // ---------- Start ----------
-paintRing($('#login-ring'), { activity: true, streak: true, junk: true, protein: 2, care: true });
+paintRing($('#login-ring'), { activity: true, abs: true, streak: true, junk: true, protein: 2, care: true });
 (async function init() {
   try {
     const s = await api('/api/session');

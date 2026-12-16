@@ -5,7 +5,7 @@ Streak: a personal habit tracker worth 10 points a day, with a login, a daily ch
 - `frontend/` has the HTML, CSS and JavaScript that run in the browser.
 - `netlify/functions/api.mjs` is the backend, a Netlify Function at `/api/*`. It handles login, saving days and locking past days. Data is stored in the Supabase table `daily_points`, which only this function can reach (RLS on, no policies, service role key).
 
-- `database/setup.sql` creates that table. Run it once in the Supabase SQL editor before deploying.
+- `database/setup.sql` creates that table. Run it in the Supabase SQL editor before deploying. It's safe to run again after it changes.
 
 ## Netlify settings
 
@@ -33,11 +33,12 @@ Put the same variables in a `.env` file first (git-ignored), for example `STREAK
 
 ## How it works
 
-Tracking starts on 18 December 2026.
+Tracking starts on 17 December 2026.
 
 | Habit | Points |
 | --- | --- |
-| Physical activity | Yes +3, No 0 |
+| Physical activity | Yes +2, No 0 |
+| Abs | Yes +1, No 0 |
 | Streak | Yes +2, No −2 |
 | Avoided junk food | Yes +2, No 0 |
 | Protein intake | 1 or 2 (No is 0) |
@@ -47,7 +48,7 @@ A perfect day is 10 points. The values are in `HABITS` in `frontend/app.js` and 
 
 - **Saving:** every tap saves by itself. Tap the same answer again to clear it. A day can be filled in bit by bit.
 - **Calendar:** each day shows its total points. Tap any day from the start date to today to fill it in or change it.
-- **Locking:** once a day is over and all five are answered, it can be locked. Locked days can't be changed. A day you don't lock locks by itself: it can be changed for 7 days after it, so 18 Dec locks on 26 Dec, filled in or not (`AUTO_LOCK_DAYS` in `api.mjs`).
+- **Locking:** once a day is over and all six are answered, it can be locked. Locked days can't be changed. A day you don't lock locks by itself: it can be changed for 7 days after it, so 17 Dec locks on 25 Dec, filled in or not (`AUTO_LOCK_DAYS` in `api.mjs`).
 - **Stats:** total and average points, perfect days, current and best streak, points by day, each habit, and a leaderboard.
 
 ## Multiple accounts

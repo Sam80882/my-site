@@ -1,9 +1,10 @@
--- Daily points. Run once in the Supabase SQL editor before deploying.
+-- Daily points. Run in the Supabase SQL editor before deploying. Safe to run more than once.
 create table if not exists public.daily_points (
   id          bigint generated always as identity primary key,
   username    text        not null,
   entry_date  date        not null,
   activity    boolean,                                        -- null = not answered yet
+  abs         boolean,
   streak      boolean,
   junk        boolean,                                        -- true = avoided junk food
   protein     smallint    check (protein between 0 and 2),
@@ -13,6 +14,9 @@ create table if not exists public.daily_points (
   updated_at  timestamptz not null default now(),
   unique (username, entry_date)
 );
+
+-- Added after the first version, for tables created before it
+alter table public.daily_points add column if not exists abs boolean;
 
 -- Only the server (service role) can reach it
 alter table public.daily_points enable row level security;
